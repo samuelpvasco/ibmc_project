@@ -4,26 +4,31 @@ resource "aws_security_group" "alb_sg" {
   vpc_id      = var.vpc_id
 }
 
-resource "aws_security_group_ingress_rule" "allow_http_alb" {
+resource "aws_security_group_rule" "allow_http_alb" {
+  type              = "ingress"
   security_group_id = aws_security_group.alb_sg.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  protocol          = "tcp"
   from_port         = 80
   to_port           = 80
 }
 
-resource "aws_security_group_ingress_rule" "allow_https" {
+resource "aws_security_group_rule" "allow_https_alb" {
+  type              = "ingress"
   security_group_id = aws_security_group.alb_sg.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  protocol          = "tcp"
   from_port         = 443
   to_port           = 443
 }
 
-resource "aws_security_group_egress_rule" "allow_all_traffic_alb" {
+resource "aws_security_group_rule" "allow_all_traffic_alb" {
+  type              = "egress"
   security_group_id = aws_security_group.alb_sg.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
+  cidr_blocks       = ["0.0.0.0/0"]
+  protocol          = "-1"
+  from_port         = 0
+  to_port           = 0
 }
 
 resource "aws_security_group" "ec2_sg" {
@@ -32,18 +37,22 @@ resource "aws_security_group" "ec2_sg" {
   vpc_id      = var.vpc_id
 }
 
-resource "aws_security_group_ingress_rule" "allow_http_ec2" {
-  security_group_id            = aws_security_group.ec2_sg.id
-  referenced_security_group_id = aws_security_group.alb_sg.id
-  ip_protocol                  = "tcp"
-  from_port                    = 80
-  to_port                      = 80
+resource "aws_security_group_rule" "allow_http_ec2" {
+  type                     = "ingress"
+  security_group_id        = aws_security_group.ec2_sg.id
+  source_security_group_id = aws_security_group.alb_sg.id
+  protocol                 = "tcp"
+  from_port                = 80
+  to_port                  = 80
 }
 
-resource "aws_security_group_egress_rule" "allow_all_traffic_ec2" {
+resource "aws_security_group_rule" "allow_all_traffic_ec2" {
+  type              = "egress"
   security_group_id = aws_security_group.ec2_sg.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
+  cidr_blocks       = ["0.0.0.0/0"]
+  protocol          = "-1"
+  from_port         = 0
+  to_port           = 0
 }
 
 resource "aws_security_group" "rds_sg" {
@@ -52,16 +61,20 @@ resource "aws_security_group" "rds_sg" {
   vpc_id      = var.vpc_id
 }
 
-resource "aws_security_group_ingress_rule" "allow_ec2" {
-  security_group_id            = aws_security_group.rds_sg.id
-  referenced_security_group_id = aws_security_group.ec2_sg.id
-  ip_protocol                  = "tcp"
-  from_port                    = 3306
-  to_port                      = 3306
+resource "aws_security_group_rule" "allow_ec2" {
+  type                     = "ingress"
+  from_port                = 3306
+  to_port                  = 3306
+  protocol                 = "tcp"
+  source_security_group_id = aws_security_group.ec2_sg.id
+  security_group_id        = aws_security_group.rds_sg.id
 }
 
-resource "aws_security_group_egress_rule" "allow_all_traffic_rds" {
+resource "aws_security_group_rule" "allow_all_traffic_rds" {
+  type              = "egress"
   security_group_id = aws_security_group.rds_sg.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
+  cidr_blocks       = ["0.0.0.0/0"]
+  protocol          = "-1"
+  from_port         = 0
+  to_port           = 0
 }

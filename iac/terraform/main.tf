@@ -35,5 +35,5 @@ module "ibmc_compute" {
   subnet_public_2_id       = module.ibmc_network.subnet_public_2_id
   iam_instance_profile_arn = module.ibmc_iam_role.instance_profile_arn
   ec2_sg_id                = module.ibmc_security.ec2_sg_id
-  ami_id                   = data.aws_ami.ibmc_ami
+  ami_id                   = data.aws_ami.ibmc_ami.id
 }
