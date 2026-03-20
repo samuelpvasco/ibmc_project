@@ -42,3 +42,8 @@ module "ibmc_ecr" {
   source       = "./modules/ecr"
   project_name = var.project_name
 }
+
+module "ibmc_cdn" {
+  source       = "./modules/cdn"
+  project_name = var.project_name
+}
