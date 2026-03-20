@@ -37,3 +37,8 @@ module "ibmc_compute" {
   ec2_sg_id                = module.ibmc_security.ec2_sg_id
   ami_id                   = data.aws_ami.ibmc_ami.id
 }
+
+module "ibmc_ecr" {
+  source       = "./modules/ecr"
+  project_name = var.project_name
+}
