@@ -38,6 +38,18 @@ module "ibmc_compute" {
   ami_id                   = data.aws_ami.ibmc_ami.id
 }
 
+module "ibmc_ecs_service" {
+  source              = "./modules/ecs_service"
+  project_name        = var.project_name
+  ecs_cluster_id      = module.ibmc_compute.ecs_cluster_id
+  target_group_arn    = module.ibmc_loadbalancer.target_group_arn
+  api_image_url       = var.api_image_url
+  mysql_user          = "church"
+  mysql_password      = var.mysql_password
+  mysql_root_password = var.mysql_root_password
+  mysql_database      = var.mysql_database
+}
+
 module "ibmc_ecr" {
   source       = "./modules/ecr"
   project_name = var.project_name
